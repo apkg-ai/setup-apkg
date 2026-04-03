@@ -1,0 +1,24 @@
+{
+  "name": "setup-apkg",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Action to set up the apkg CLI",
+  "type": "module",
+  "main": "dist/setup/index.js",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "package": "ncc build src/setup.ts -o dist/setup",
+    "all": "npm run build && npm run package"
+  },
+  "dependencies": {
+    "@actions/core": "^3.0.0",
+    "@actions/exec": "^3.0.0",
+    "@actions/http-client": "^4.0.0",
+    "@actions/tool-cache": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@vercel/ncc": "^0.38.4",
+    "typescript": "^6.0.3"
+  }
+}
