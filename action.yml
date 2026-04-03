@@ -1,0 +1,43 @@
+name: 'Setup apkg'
+description: 'Set up your GitHub Actions workflow with the apkg CLI for AI package management'
+author: 'apkg-ai'
+
+branding:
+  icon: 'package'
+  color: 'blue'
+
+inputs:
+  version:
+    description: 'Version of apkg to install (e.g. "0.1.1" or "latest")'
+    required: false
+    default: 'latest'
+  token:
+    description: 'GitHub token for downloading apkg releases (avoids rate limiting)'
+    required: false
+    default: ${{ github.token }}
+  apkg-token:
+    description: 'Authentication token for the apkg registry (sets APKG_TOKEN env var)'
+    required: false
+  registry:
+    description: 'Override the apkg registry URL (sets APKG_REGISTRY env var)'
+    required: false
+  run-install:
+    description: 'Run "apkg install" after setup. Use "true" for default install, or pass flags like "--frozen-lockfile"'
+    required: false
+    default: 'false'
+  run-publish:
+    description: 'Run "apkg publish" after setup. Use "true" for default publish, or pass flags'
+    required: false
+    default: 'false'
+
+outputs:
+  version:
+    description: 'The version of apkg that was installed'
+  apkg-path:
+    description: 'The path to the installed apkg binary'
+  cache-hit:
+    description: 'Whether the binary was restored from the tool cache'
+
+runs:
+  using: 'node24'
+  main: 'dist/setup/index.js'
