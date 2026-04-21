@@ -34480,6 +34480,10 @@ function _unique(values) {
     return Array.from(new Set(values));
 }
 //# sourceMappingURL=tool-cache.js.map
+// EXTERNAL MODULE: external "node:crypto"
+var external_node_crypto_ = __nccwpck_require__(7598);
+;// CONCATENATED MODULE: external "node:fs"
+const external_node_fs_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:fs");
 ;// CONCATENATED MODULE: ./src/platform.ts
 
 
@@ -34531,6 +34535,8 @@ function platform_isWindows() {
 
 
 
+
+
 async function downloadApkg(version, token) {
     const cached = find(TOOL_NAME, version);
     if (cached) {
@@ -34543,6 +34549,7 @@ async function downloadApkg(version, token) {
     const downloadPath = await downloadTool(url, undefined, auth, {
         accept: "application/octet-stream",
     });
+    await verifyChecksum(url, downloadPath, auth);
     let extractedPath;
     if (platform_isWindows()) {
         extractedPath = await extractZip(downloadPath);
@@ -34553,6 +34560,32 @@ async function downloadApkg(version, token) {
     const cachedDir = await cacheDir(extractedPath, TOOL_NAME, version);
     info(`Cached apkg ${version} to ${cachedDir}`);
     return { dir: cachedDir, cacheHit: false };
+}
+async function verifyChecksum(assetUrl, filePath, auth) {
+    const checksumUrl = `${assetUrl}.sha256`;
+    info(`Verifying checksum from ${checksumUrl}`);
+    const checksumPath = await downloadTool(checksumUrl, undefined, auth, {
+        accept: "text/plain",
+    });
+    const checksumContent = external_node_fs_namespaceObject.readFileSync(checksumPath, "utf8").trim();
+    const expected = checksumContent.split(/\s+/)[0]?.toLowerCase();
+    if (!expected || !/^[0-9a-f]{64}$/.test(expected)) {
+        throw new Error(`Invalid checksum file format at ${checksumUrl}: "${checksumContent}"`);
+    }
+    const actual = await sha256File(filePath);
+    if (actual !== expected) {
+        throw new Error(`Checksum mismatch for ${assetUrl}: expected ${expected}, got ${actual}`);
+    }
+    info(`Checksum verified: ${expected}`);
+}
+function sha256File(filePath) {
+    return new Promise((resolve, reject) => {
+        const hash = external_node_crypto_.createHash("sha256");
+        const stream = external_node_fs_namespaceObject.createReadStream(filePath);
+        stream.on("error", reject);
+        stream.on("data", (chunk) => hash.update(chunk));
+        stream.on("end", () => resolve(hash.digest("hex")));
+    });
 }
 
 ;// CONCATENATED MODULE: ./src/run-command.ts
